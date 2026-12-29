@@ -1,24 +1,25 @@
 # ChatMove
 
 **Your chats. On your new phone.**  
-A privacy-first companion for preparing WhatsApp migration between Android and iPhone in both directions.
+A privacy-first, bilingual guide for moving WhatsApp chat history between Android and iPhone.
 
-## Project status — v0.1 foundation
+## Current status — guided MVP
 
-This repository contains the first Flutter application shell:
-- dark, premium mobile UI;
-- Android → iPhone and iPhone → Android direction selection;
-- guided migration checklist;
-- clear privacy and capability notice;
-- no collection or upload of chat content.
+The Flutter app now includes:
+- Android → iPhone and iPhone → Android flows;
+- Russian / English interface toggle;
+- user-selected Android OS compatibility check;
+- direction-specific transfer steps based on WhatsApp Help Center guidance;
+- WhatsApp Business limitation warning;
+- safety reminders before and after migration.
 
-## Important technical boundary
+## Important: what ChatMove does — and does not do
 
-WhatsApp chat databases are protected by the operating system and WhatsApp. A third-party app cannot simply read WhatsApp's private database on iOS or Android, nor promise a complete cross-platform import through an undocumented interface.
+ChatMove currently guides the user through WhatsApp's official migration process. **It does not itself read, copy, import, or upload WhatsApp chats.**
 
-ChatMove must use supported, user-authorized migration/export mechanisms. The app must never ask users to share WhatsApp passwords, verification codes, or unencrypted chat backups with a server.
+WhatsApp protects its private data. ChatMove will not ask for WhatsApp passwords, verification codes, or chat backups. It will not store chat contents on a server.
 
-The first version is a migration companion, not an automatic chat importer. Before implementing any direct transfer feature, validate current official WhatsApp migration flows and platform APIs on real devices.
+Official migration requirements are documented in [docs/TRANSFER_SUPPORT.md](docs/TRANSFER_SUPPORT.md). Requirements may change and must be checked again before every release.
 
 ## Run locally
 
@@ -26,16 +27,11 @@ Install Flutter stable, then:
 
 ```bash
 flutter pub get
+flutter analyze
+flutter test
 flutter run
 ```
 
 ## Roadmap
 
-1. Device and OS compatibility checks.
-2. Official-flow guidance with version-specific instructions.
-3. Local-only transfer session and QR pairing for app-owned metadata.
-4. User-authorized media/export handling where platform rules permit.
-5. Integrity checklist and post-transfer verification.
-6. Android and iOS release builds.
-
-Russian and English are planned. The current UI shell starts in Russian.
+See [docs/ROADMAP.md](docs/ROADMAP.md) for the next milestones.
