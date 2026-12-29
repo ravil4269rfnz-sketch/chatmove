@@ -8,6 +8,8 @@ dependencies:
   flutter:
     sdk: flutter
   url_launcher: ^6.3.2
+  device_info_plus: ^12.4.0
+  disk_space_plus: ^0.2.8
 dev_dependencies:
   flutter_test:
     sdk: flutter
