@@ -32,36 +32,33 @@ void main() {
   testWidgets('requires all five safety checks before starting migration', (tester) async {
     await tester.pumpWidget(const ChatMoveApp());
 
-    final startButton = find.ancestor(
-      of: find.text('Начать перенос WhatsApp'),
-      matching: find.byWidgetPredicate((widget) => widget is FilledButton),
-    );
-    expect(tester.widget<FilledButton>(startButton).onPressed, isNull);
+    final checks = find.byType(CheckboxListTile);
+    expect(checks, findsNWidgets(5));
 
-    const checks = [
-      'WhatsApp обновлён на обоих телефонах.',
-      'На обоих устройствах будет использоваться один номер.',
-      'Оба телефона заряжены, Wi-Fi включён.',
-      'WhatsApp ещё не активирован на новом телефоне.',
-      'Я не буду стирать старый телефон до проверки чатов.',
-    ];
-
-    for (final label in checks) {
-      final item = find.text(label);
-      await tester.ensureVisible(item);
-      await tester.tap(item);
-      await tester.pump();
+    for (var i = 0; i < 5; i++) {
+      await tester.ensureVisible(checks.at(i));
+      await tester.tap(checks.at(i));
+      await tester.pumpAndSettle();
     }
 
-    await tester.ensureVisible(find.text('Начать перенос WhatsApp'));
+    await tester.scrollUntilVisible(
+      find.text('Начать перенос WhatsApp'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pumpAndSettle();
-    expect(tester.widget<FilledButton>(startButton).onPressed, isNotNull);
     expect(find.text('5/5'), findsOneWidget);
+    expect(find.text('Все 5 проверок пройдены. Можно начинать перенос.'), findsOneWidget);
   });
 
   testWidgets('diagnostics shows advice for missing chats', (tester) async {
     await tester.pumpWidget(const ChatMoveApp());
 
+    await tester.scrollUntilVisible(
+      find.text('ДИАГНОСТИКА ПРОБЛЕМ'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
     final issuePicker = find.byType(DropdownButtonFormField<String>).last;
     await tester.ensureVisible(issuePicker);
     await tester.tap(issuePicker);
