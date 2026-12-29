@@ -6,35 +6,6 @@ void main() => runApp(const ChatMoveApp());
 class ChatMoveApp extends StatelessWidget {
   const ChatMoveApp({super.key});
 
-  String diagnosticAdvice() {
-    switch (diagnosticIssue) {
-      case 'qr':
-        return t(
-          'Проверьте, что оба телефона разблокированы, находятся рядом и подключены к одной сети Wi-Fi. Откройте QR-сканер именно внутри WhatsApp на исходном телефоне. Если код не считывается, увеличьте яркость экрана с кодом и обновите WhatsApp на обоих устройствах.',
-          'Keep both phones unlocked and nearby, with Wi-Fi enabled. Scan using the scanner inside WhatsApp on the source phone. If it will not scan, increase the QR screen brightness and update WhatsApp on both devices.');
-      case 'connection':
-        return t(
-          'Отключите VPN и режим энергосбережения, временно выключите мобильную точку доступа и держите телефоны рядом. Проверьте Wi-Fi и кабель/переходник, если перенос идёт по кабелю. Не закрывайте WhatsApp во время передачи.',
-          'Turn off VPN and battery saver, temporarily disable mobile hotspot, and keep the phones close. Check Wi-Fi and the cable/adapter if transferring by cable. Keep WhatsApp open during transfer.');
-      case 'stuck':
-        return t(
-          'Не прерывайте процесс сразу: оставьте оба телефона разблокированными и подключёнными к питанию. Если прогресс не меняется длительное время, запишите текст ошибки, проверьте свободное место на новом устройстве и перезапустите только после того, как убедитесь, что исходные чаты остались на старом телефоне.',
-          'Do not interrupt immediately: keep both phones unlocked and charging. If progress remains unchanged for a long time, note the error, check free storage on the destination phone, and restart only after confirming the original chats are still on the old phone.');
-      case 'missing':
-        return t(
-          'Не удаляйте WhatsApp со старого телефона и не сбрасывайте его. Убедитесь, что на новом устройстве активирован тот же номер и что мастер переноса завершился. Проверьте архивированные чаты и медиа. Если чатов нет, сохраните старый телефон без изменений и обратитесь к официальной поддержке WhatsApp.',
-          'Do not uninstall WhatsApp from the old phone or reset it. Confirm the same number is active on the new device and that the migration wizard finished. Check archived chats and media. If chats are still missing, leave the old phone unchanged and contact WhatsApp support.');
-      case 'cable':
-        return t(
-          'Проверьте, поддерживает ли кабель передачу данных, а не только зарядку. Подключите кабель напрямую без USB-хаба, разблокируйте iPhone и нажмите «Доверять», если появится запрос. Попробуйте другой совместимый кабель или адаптер.',
-          'Make sure the cable supports data, not charging only. Connect directly without a USB hub, unlock the iPhone, and tap Trust if prompted. Try another compatible cable or adapter.');
-      default:
-        return t(
-          'Проверьте официальные требования WhatsApp для выбранного направления и версии ОС. Не выполняйте сброс устройства ради эксперимента. Сначала сохраните важные данные и убедитесь, что есть доступ к исходным чатам.',
-          'Check WhatsApp official requirements for your transfer direction and OS versions. Do not factory-reset a device just to experiment. Back up important data and make sure the original chats remain accessible.');
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     const green = Color(0xFF19B77A);
@@ -71,6 +42,37 @@ class _HomeScreenState extends State<HomeScreen> {
   final List<bool> preparationChecks = [false, false, false, false, false];
 
   String t(String ru, String en) => english ? en : ru;
+
+  String diagnosticAdvice() {
+    switch (diagnosticIssue) {
+      case 'qr':
+        return t(
+          'Проверьте, что оба телефона разблокированы, находятся рядом и подключены к одной сети Wi-Fi. Откройте QR-сканер именно внутри WhatsApp на исходном телефоне. Если код не считывается, увеличьте яркость экрана с кодом и обновите WhatsApp на обоих устройствах.',
+          'Keep both phones unlocked and nearby, with Wi-Fi enabled. Scan using the scanner inside WhatsApp on the source phone. If it will not scan, increase the QR screen brightness and update WhatsApp on both devices.');
+      case 'connection':
+        return t(
+          'Отключите VPN и режим энергосбережения, временно выключите мобильную точку доступа и держите телефоны рядом. Проверьте Wi-Fi и кабель/переходник, если перенос идёт по кабелю. Не закрывайте WhatsApp во время передачи.',
+          'Turn off VPN and battery saver, temporarily disable mobile hotspot, and keep the phones close. Check Wi-Fi and the cable/adapter if transferring by cable. Keep WhatsApp open during transfer.');
+      case 'stuck':
+        return t(
+          'Не прерывайте процесс сразу: оставьте оба телефона разблокированными и подключёнными к питанию. Если прогресс не меняется длительное время, запишите текст ошибки, проверьте свободное место на новом устройстве и перезапустите только после того, как убедитесь, что исходные чаты остались на старом телефоне.',
+          'Do not interrupt immediately: keep both phones unlocked and charging. If progress remains unchanged for a long time, note the error, check free storage on the destination phone, and restart only after confirming the original chats are still on the old phone.');
+      case 'missing':
+        return t(
+          'Не удаляйте WhatsApp со старого телефона и не сбрасывайте его. Убедитесь, что на новом устройстве активирован тот же номер и что мастер переноса завершился. Проверьте архивированные чаты и медиа. Если чатов нет, сохраните старый телефон без изменений и обратитесь к официальной поддержке WhatsApp.',
+          'Do not uninstall WhatsApp from the old phone or reset it. Confirm the same number is active on the new device and that the migration wizard finished. Check archived chats and media. If chats are still missing, leave the old phone unchanged and contact WhatsApp support.');
+      case 'cable':
+        return t(
+          'Проверьте, поддерживает ли кабель передачу данных, а не только зарядку. Подключите кабель напрямую без USB-хаба, разблокируйте iPhone и нажмите «Доверять», если появится запрос. Попробуйте другой совместимый кабель или адаптер.',
+          'Make sure the cable supports data, not charging only. Connect directly without a USB hub, unlock the iPhone, and tap Trust if prompted. Try another compatible cable or adapter.');
+      default:
+        return t(
+          'Проверьте официальные требования WhatsApp для выбранного направления и версии ОС. Не выполняйте сброс устройства ради эксперимента. Сначала сохраните важные данные и убедитесь, что есть доступ к исходным чатам.',
+          'Check WhatsApp official requirements for your transfer direction and OS versions. Do not factory-reset a device just to experiment. Back up important data and make sure the original chats remain accessible.');
+    }
+  }
+
+
 
   int get completedPreparation => preparationChecks.where((done) => done).length;
 
