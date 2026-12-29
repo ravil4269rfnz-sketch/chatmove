@@ -23,6 +23,8 @@ class ChatMoveApp extends StatelessWidget {
   }
 }
 
+enum MoveDirection { androidToIphone, iphoneToAndroid }
+
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
   @override
@@ -30,90 +32,263 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  String language = 'Русский';
-  String? direction;
+  bool english = false;
+  MoveDirection direction = MoveDirection.androidToIphone;
+  bool businessAccount = false;
+  String androidVersion = '10+';
+  String iosVersion = '15.5+';
+
+  String t(String ru, String en) => english ? en : ru;
+
+  bool get osSupported => direction == MoveDirection.androidToIphone
+      ? androidVersion == '10+'
+      : androidVersion != 'Below 6' && iosVersion == '15.5+';
+
+  List<String> get steps {
+    if (direction == MoveDirection.androidToIphone) {
+      return [
+        t('На Android откройте WhatsApp → Настройки → Чаты → Перенос чатов → Перенести на iPhone.',
+          'On Android, open WhatsApp → Settings → Chats → Transfer chats → Transfer to iPhone.'),
+        t('Нажмите «Начать» и дождитесь подготовки переписок.',
+          'Tap Start and wait while WhatsApp prepares your chats.'),
+        t('На iPhone установите WhatsApp и подтвердите тот же номер телефона.',
+          'Install WhatsApp on iPhone and verify the same phone number.'),
+        t('Отсканируйте QR-код камерой внутри WhatsApp на iPhone и разрешите подключение.',
+          'Scan the QR code using the camera inside WhatsApp on iPhone and allow the connection.'),
+        t('Держите оба телефона рядом, разблокированными и подключёнными к питанию до завершения.',
+          'Keep both phones nearby, unlocked and charging until the transfer finishes.'),
+      ];
+    }
+    return [
+      t('На iPhone откройте WhatsApp → Настройки → Чаты → Перенос истории чатов → Перенести на Android.',
+        'On iPhone, open WhatsApp → Settings → Chats → Transfer chat history → Transfer to Android.'),
+      t('Нажмите «Продолжить» и оставьте iPhone разблокированным.',
+        'Tap Continue and keep your iPhone unlocked.'),
+      t('На новом Android откройте WhatsApp и подтвердите тот же номер телефона.',
+        'Open WhatsApp on the new Android phone and verify the same phone number.'),
+      t('Когда появится QR-код, отсканируйте его камерой iPhone.',
+        'When the QR code appears, scan it with your iPhone camera.'),
+      t('Подтвердите подключение и дождитесь окончания переноса, не удаляя данные со старого iPhone.',
+        'Confirm the connection and wait for completion. Do not delete data from your old iPhone.'),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
-    final steps = direction == 'android'
-        ? ['На Android откройте WhatsApp → Настройки → Чаты → Перенос чатов.',
-           'На новом iPhone установите WhatsApp и начните настройку с тем же номером.',
-           'Следуйте подсказкам официального переноса на экране iPhone.',
-           'Не стирайте старый телефон, пока не проверите переписки и медиа.']
-        : ['На Android установите WhatsApp и начните настройку с тем же номером.',
-           'На iPhone откройте WhatsApp → Настройки → Чаты → Перенос чатов на Android (если доступно).',
-           'Следуйте официальным подсказкам WhatsApp и Android.',
-           'Проверьте чаты, фотографии и голосовые сообщения до очистки старого телефона.'];
+    final canProceed = osSupported && !businessAccount;
     return Scaffold(
       appBar: AppBar(
         title: const Text('ChatMove', style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: .3)),
         actions: [
-          PopupMenuButton<String>(
-            initialValue: language,
-            onSelected: (v) => setState(() => language = v),
-            itemBuilder: (_) => const [PopupMenuItem(value: 'Русский', child: Text('Русский')), PopupMenuItem(value: 'English', child: Text('English'))],
-            child: Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Center(child: Text(language == 'Русский' ? 'RU' : 'EN'))),
-          )
+          TextButton(
+            onPressed: () => setState(() => english = !english),
+            child: Text(english ? 'EN' : 'RU', style: const TextStyle(fontWeight: FontWeight.bold)),
+          ),
+          const SizedBox(width: 8),
         ],
       ),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
           children: [
             Container(
               padding: const EdgeInsets.all(22),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(colors: [Color(0xFF123D2E), Color(0xFF10221C)], begin: Alignment.topLeft, end: Alignment.bottomRight),
+                gradient: const LinearGradient(colors: [Color(0xFF123D2E), Color(0xFF10221C)]),
                 borderRadius: BorderRadius.circular(26),
                 border: Border.all(color: const Color(0xFF23664B)),
               ),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 const Icon(Icons.swap_horiz_rounded, color: Color(0xFF55E6A8), size: 42),
                 const SizedBox(height: 18),
-                const Text('Твои чаты.\nНа новом телефоне.', style: TextStyle(fontSize: 30, height: 1.12, fontWeight: FontWeight.w800)),
+                Text(t('Твои чаты.\nНа новом телефоне.', 'Your chats.\nOn your new phone.'),
+                    style: const TextStyle(fontSize: 30, height: 1.12, fontWeight: FontWeight.w800)),
                 const SizedBox(height: 10),
-                Text('Помогаем безопасно подготовить перенос WhatsApp между Android и iPhone.', style: TextStyle(color: Colors.white.withValues(alpha: .78), fontSize: 15, height: 1.45)),
+                Text(t('Пошагово подготовим безопасный перенос WhatsApp между Android и iPhone.',
+                    'Prepare your WhatsApp move between Android and iPhone, step by step.'),
+                    style: TextStyle(color: Colors.white.withValues(alpha: .78), fontSize: 15, height: 1.45)),
               ]),
             ),
             const SizedBox(height: 24),
-            const Text('ВЫБЕРИ НАПРАВЛЕНИЕ', style: TextStyle(fontSize: 12, letterSpacing: 1.3, color: Colors.white60, fontWeight: FontWeight.bold)),
+            _section(t('НАПРАВЛЕНИЕ ПЕРЕНОСА', 'TRANSFER DIRECTION')),
             const SizedBox(height: 12),
-            _DirectionCard(title: 'Android → iPhone', subtitle: 'Перенос на iPhone', icon: Icons.phone_android, selected: direction == 'android', onTap: () => setState(() => direction = 'android')),
+            _DirectionCard(
+              title: 'Android → iPhone',
+              subtitle: t('Со старого Android на iPhone', 'From your old Android to iPhone'),
+              icon: Icons.phone_android,
+              selected: direction == MoveDirection.androidToIphone,
+              onTap: () => setState(() => direction = MoveDirection.androidToIphone),
+            ),
             const SizedBox(height: 10),
-            _DirectionCard(title: 'iPhone → Android', subtitle: 'Перенос на Android', icon: Icons.phone_iphone, selected: direction == 'iphone', onTap: () => setState(() => direction = 'iphone')),
-            if (direction != null) ...[
-              const SizedBox(height: 24),
-              const Text('ПЛАН ПЕРЕНОСА', style: TextStyle(fontSize: 12, letterSpacing: 1.3, color: Colors.white60, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 12),
-              ...List.generate(steps.length, (i) => Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Container(
-                  padding: const EdgeInsets.all(15),
-                  decoration: BoxDecoration(color: const Color(0xFF151F1B), borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0xFF263B32))),
-                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    CircleAvatar(radius: 14, backgroundColor: const Color(0xFF1B7952), child: Text('${i + 1}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold))),
-                    const SizedBox(width: 12),
-                    Expanded(child: Text(steps[i], style: const TextStyle(fontSize: 14, height: 1.4))),
-                  ]),
+            _DirectionCard(
+              title: 'iPhone → Android',
+              subtitle: t('С iPhone на новый Android', 'From iPhone to your new Android'),
+              icon: Icons.phone_iphone,
+              selected: direction == MoveDirection.iphoneToAndroid,
+              onTap: () => setState(() => direction = MoveDirection.iphoneToAndroid),
+            ),
+            const SizedBox(height: 24),
+            _section(t('ПРОВЕРКА СОВМЕСТИМОСТИ', 'COMPATIBILITY CHECK')),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: _panel(),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(t('Версия Android', 'Android version'), style: const TextStyle(fontWeight: FontWeight.w600)),
+                const SizedBox(height: 8),
+                DropdownButtonFormField<String>(
+                  value: androidVersion,
+                  decoration: _inputDecoration(),
+                  items: [
+                    DropdownMenuItem(value: '10+', child: Text(t('Android 10 или новее', 'Android 10 or later'))),
+                    DropdownMenuItem(value: '6+', child: Text(t('Android 6–9', 'Android 6–9'))),
+                    DropdownMenuItem(value: 'Below 6', child: Text(t('Ниже Android 6', 'Below Android 6'))),
+                  ],
+                  onChanged: (v) => setState(() => androidVersion = v ?? androidVersion),
                 ),
-              )),
+                if (direction == MoveDirection.androidToIphone) ...[
+                  const SizedBox(height: 14),
+                  Text(t('Версия iOS на новом iPhone', 'iOS version on the new iPhone'), style: const TextStyle(fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 8),
+                  DropdownButtonFormField<String>(
+                    value: iosVersion,
+                    decoration: _inputDecoration(),
+                    items: [
+                      DropdownMenuItem(value: '15.5+', child: Text(t('iOS 15.5 или новее', 'iOS 15.5 or later'))),
+                      DropdownMenuItem(value: 'Below 15.5', child: Text(t('Ниже iOS 15.5', 'Below iOS 15.5'))),
+                    ],
+                    onChanged: (v) => setState(() => iosVersion = v ?? iosVersion),
+                  ),
+                ] else ...[
+                  const SizedBox(height: 8),
+                  Text(t('Для iPhone требуется iOS 15.5 или новее.', 'The iPhone needs iOS 15.5 or later.'),
+                      style: const TextStyle(color: Colors.white60, fontSize: 12)),
+                ],
+                const Divider(height: 26, color: Color(0xFF304238)),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  value: businessAccount,
+                  onChanged: (v) => setState(() => businessAccount = v),
+                  activeColor: const Color(0xFF55E6A8),
+                  title: Text(t('Использую WhatsApp Business', 'I use WhatsApp Business')),
+                  subtitle: Text(t('Перенос между Android и iPhone сейчас не поддерживается.',
+                      'Cross-platform chat migration is currently not supported.'),
+                      style: const TextStyle(fontSize: 12, color: Colors.white54)),
+                ),
+                const SizedBox(height: 8),
+                _CompatibilityStatus(
+                  supported: canProceed,
+                  text: businessAccount
+                      ? t('Этот сценарий пока не поддерживается для WhatsApp Business.',
+                          'This scenario is not currently supported for WhatsApp Business.')
+                      : osSupported
+                          ? t('Базовые требования ОС соблюдены. Проверьте дополнительные условия ниже.',
+                              'Basic OS requirements are met. Check the additional requirements below.')
+                          : t('Версии ОС ниже минимальных требований для этого направления.',
+                              'The selected OS versions are below the minimum requirements for this direction.'),
+                ),
+              ]),
+            ),
+            const SizedBox(height: 24),
+            _section(t('ПОДГОТОВЬТЕ ТЕЛЕФОНЫ', 'BEFORE YOU START')),
+            const SizedBox(height: 12),
+            ...[
+              t('Установите последнюю версию WhatsApp из официального магазина на обоих телефонах.',
+                'Install the latest WhatsApp from the official app store on both phones.'),
+              t('Используйте один и тот же номер телефона на старом и новом устройстве.',
+                'Use the same phone number on the old and new devices.'),
+              t('Подключите телефоны к питанию, включите Wi-Fi и держите их рядом.',
+                'Plug in both phones, enable Wi-Fi and keep them close.'),
+              t('Не активируйте WhatsApp на новом телефоне до начала переноса.',
+                'Do not activate WhatsApp on the new phone before starting the transfer.'),
+            ].asMap().entries.map((e) => _ChecklistTile(number: e.key + 1, text: e.value)),
+            const SizedBox(height: 24),
+            _section(t('ПОШАГОВЫЙ ПЕРЕНОС', 'TRANSFER STEPS')),
+            const SizedBox(height: 12),
+            if (canProceed)
+              ...steps.asMap().entries.map((e) => _ChecklistTile(number: e.key + 1, text: e.value))
+            else
               Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(color: const Color(0xFF332817), borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFF70532A))),
-                child: const Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Icon(Icons.info_outline, color: Color(0xFFFFC66D)),
-                  SizedBox(width: 10),
-                  Expanded(child: Text('Важно: это первая версия помощника. Она не читает закрытые данные WhatsApp и пока не выполняет автоматический перенос. Перенос выполняется официальными средствами WhatsApp и системы.', style: TextStyle(fontSize: 12, height: 1.45, color: Color(0xFFFFDDA8)))),
-                ]),
+                padding: const EdgeInsets.all(16),
+                decoration: _panel(),
+                child: Text(t('Сначала устраните проблему совместимости. Не сбрасывайте телефон и не удаляйте WhatsApp ради проверки.',
+                    'Resolve the compatibility issue first. Do not reset your phone or uninstall WhatsApp just to test.'),
+                    style: const TextStyle(height: 1.45)),
               ),
-            ],
-            const SizedBox(height: 22),
-            const Center(child: Text('CHATMOVE • PRIVATE BY DESIGN', style: TextStyle(color: Colors.white30, fontSize: 10, letterSpacing: 1.4))),
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.all(15),
+              decoration: BoxDecoration(color: const Color(0xFF332817), borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: const Color(0xFF70532A))),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const Icon(Icons.warning_amber_rounded, color: Color(0xFFFFC66D)),
+                const SizedBox(width: 10),
+                Expanded(child: Text(t(
+                  'Важно: ChatMove пока не переносит переписки самостоятельно. Перенос выполняет WhatsApp официальным способом. Не стирайте старый телефон и не удаляйте WhatsApp, пока не проверите чаты на новом устройстве.',
+                  'Important: ChatMove does not transfer chats by itself yet. WhatsApp performs the migration using its official process. Do not erase your old phone or uninstall WhatsApp until you have verified your chats on the new device.'),
+                  style: const TextStyle(fontSize: 12, height: 1.5, color: Color(0xFFFFDDA8)))),
+              ]),
+            ),
+            const SizedBox(height: 18),
+            Center(child: Text(t('CHATMOVE • КОНФИДЕНЦИАЛЬНОСТЬ ПРЕЖДЕ ВСЕГО',
+              'CHATMOVE • PRIVACY BY DESIGN'),
+              style: const TextStyle(color: Colors.white30, fontSize: 10, letterSpacing: 1.1))),
           ],
         ),
       ),
     );
   }
+
+  Widget _section(String text) => Text(text,
+      style: const TextStyle(fontSize: 12, letterSpacing: 1.2, color: Colors.white60, fontWeight: FontWeight.bold));
+
+  BoxDecoration _panel() => BoxDecoration(
+    color: const Color(0xFF151F1B), borderRadius: BorderRadius.circular(18),
+    border: Border.all(color: const Color(0xFF263B32)),
+  );
+
+  InputDecoration _inputDecoration() => InputDecoration(
+    filled: true, fillColor: const Color(0xFF0D1712),
+    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFF304238))),
+    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFF304238))),
+    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+  );
+}
+
+class _CompatibilityStatus extends StatelessWidget {
+  final bool supported;
+  final String text;
+  const _CompatibilityStatus({required this.supported, required this.text});
+  @override
+  Widget build(BuildContext context) => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    Icon(supported ? Icons.check_circle : Icons.error_outline,
+      color: supported ? const Color(0xFF55E6A8) : const Color(0xFFFFC66D)),
+    const SizedBox(width: 9),
+    Expanded(child: Text(text, style: TextStyle(
+      color: supported ? const Color(0xFF9CECC4) : const Color(0xFFFFDDA8),
+      fontSize: 12, height: 1.4))),
+  ]);
+}
+
+class _ChecklistTile extends StatelessWidget {
+  final int number;
+  final String text;
+  const _ChecklistTile({required this.number, required this.text});
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 9),
+    child: Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(color: const Color(0xFF151F1B), borderRadius: BorderRadius.circular(15),
+        border: Border.all(color: const Color(0xFF263B32))),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        CircleAvatar(radius: 13, backgroundColor: const Color(0xFF1B7952),
+          child: Text('$number', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold))),
+        const SizedBox(width: 11),
+        Expanded(child: Text(text, style: const TextStyle(fontSize: 13, height: 1.45))),
+      ]),
+    ),
+  );
 }
 
 class _DirectionCard extends StatelessWidget {
@@ -121,24 +296,27 @@ class _DirectionCard extends StatelessWidget {
   final IconData icon;
   final bool selected;
   final VoidCallback onTap;
-  const _DirectionCard({required this.title, required this.subtitle, required this.icon, required this.selected, required this.onTap});
+  const _DirectionCard({required this.title, required this.subtitle, required this.icon,
+    required this.selected, required this.onTap});
   @override
   Widget build(BuildContext context) => InkWell(
-    borderRadius: BorderRadius.circular(18),
-    onTap: onTap,
+    borderRadius: BorderRadius.circular(18), onTap: onTap,
     child: AnimatedContainer(
-      duration: const Duration(milliseconds: 180),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: selected ? const Color(0xFF173B2C) : const Color(0xFF141C19),
+      duration: const Duration(milliseconds: 180), padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(color: selected ? const Color(0xFF173B2C) : const Color(0xFF141C19),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: selected ? const Color(0xFF35D695) : const Color(0xFF29362F), width: selected ? 1.5 : 1),
-      ),
+        border: Border.all(color: selected ? const Color(0xFF35D695) : const Color(0xFF29362F), width: selected ? 1.5 : 1)),
       child: Row(children: [
-        Container(width: 46, height: 46, decoration: BoxDecoration(color: const Color(0xFF20372C), borderRadius: BorderRadius.circular(14)), child: Icon(icon, color: const Color(0xFF63E7AD))),
+        Container(width: 46, height: 46, decoration: BoxDecoration(color: const Color(0xFF20372C),
+          borderRadius: BorderRadius.circular(14)), child: Icon(icon, color: const Color(0xFF63E7AD))),
         const SizedBox(width: 14),
-        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)), const SizedBox(height: 3), Text(subtitle, style: const TextStyle(color: Colors.white54, fontSize: 12))])),
-        Icon(selected ? Icons.check_circle : Icons.chevron_right, color: selected ? const Color(0xFF63E7AD) : Colors.white38),
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+          const SizedBox(height: 3),
+          Text(subtitle, style: const TextStyle(color: Colors.white54, fontSize: 12)),
+        ])),
+        Icon(selected ? Icons.check_circle : Icons.chevron_right,
+          color: selected ? const Color(0xFF63E7AD) : Colors.white38),
       ]),
     ),
   );
