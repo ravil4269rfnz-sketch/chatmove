@@ -1,29 +1,36 @@
 # ChatMove
 
 **Your chats. On your new phone.**  
-A privacy-first, bilingual guide for moving WhatsApp chat history between Android and iPhone.
+A privacy-first, bilingual companion for moving WhatsApp chat history between Android and iPhone.
 
-## Current status — guided MVP
+## Current status — guided migration companion
 
-The Flutter app now includes:
-- Android → iPhone and iPhone → Android flows;
-- Russian / English interface toggle;
-- user-selected Android OS compatibility check;
-- direction-specific transfer steps based on WhatsApp Help Center guidance;
+The Flutter app includes:
+- Android → iPhone and iPhone → Android guided flows;
+- Russian / English interface;
+- OS compatibility baseline checks;
+- official WhatsApp migration checklists;
+- Google Android Switch / Samsung Smart Switch guidance for iPhone → Android;
 - WhatsApp Business limitation warning;
-- safety reminders before and after migration.
+- preparation checklist and safety reminders.
 
 ## Important: what ChatMove does — and does not do
 
-ChatMove currently guides the user through WhatsApp's official migration process. **It does not itself read, copy, import, or upload WhatsApp chats.**
+ChatMove guides users through official migration flows. **It does not itself read, copy, decrypt, import, or upload WhatsApp chats.** WhatsApp's transfer process handles the actual migration.
 
-WhatsApp protects its private data. ChatMove will not ask for WhatsApp passwords, verification codes, or chat backups. It will not store chat contents on a server.
+WhatsApp does not provide a public third-party API for importing a complete chat history. WhatsApp also warns that unsupported third-party transfer apps may cause chat loss. ChatMove will therefore use documented OS/WhatsApp handoff flows only, not private database extraction or reverse engineering.
 
-Official migration requirements are documented in [docs/TRANSFER_SUPPORT.md](docs/TRANSFER_SUPPORT.md). Requirements may change and must be checked again before every release.
+ChatMove will never ask for WhatsApp passwords or verification codes and will not store chat contents on a server.
+
+## Official references
+
+- [WhatsApp: Android → iPhone](https://faq.whatsapp.com/686469079565350/)
+- [WhatsApp: iPhone → Android](https://faq.whatsapp.com/1295296267926284/)
+- [Google: Transfer WhatsApp data to a new Android](https://support.google.com/android/answer/14669513)
+
+See [docs/TRANSFER_SUPPORT.md](docs/TRANSFER_SUPPORT.md) for current requirements and caveats. Requirements may change and must be checked before every release.
 
 ## Run locally
-
-Install Flutter stable, then:
 
 ```bash
 flutter pub get
@@ -34,4 +41,4 @@ flutter run
 
 ## Roadmap
 
-See [docs/ROADMAP.md](docs/ROADMAP.md) for the next milestones.
+See [docs/ROADMAP.md](docs/ROADMAP.md).
