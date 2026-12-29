@@ -38,8 +38,11 @@ class _HomeScreenState extends State<HomeScreen> {
   bool businessAccount = false;
   String androidVersion = '10+';
   String iosVersion = '15.5+';
+  final List<bool> preparationChecks = [false, false, false, false];
 
   String t(String ru, String en) => english ? en : ru;
+
+  int get completedPreparation => preparationChecks.where((done) => done).length;
 
   bool get osSupported => iosVersion == '15.5+' &&
       (direction == MoveDirection.androidToIphone
@@ -207,16 +210,64 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(height: 24),
             _section(t('ПОДГОТОВЬТЕ ТЕЛЕФОНЫ', 'BEFORE YOU START')),
             const SizedBox(height: 12),
-            ...[
-              t('Установите последнюю версию WhatsApp из официального магазина на обоих телефонах.',
-                'Install the latest WhatsApp from the official app store on both phones.'),
-              t('Используйте один и тот же номер телефона на старом и новом устройстве.',
-                'Use the same phone number on the old and new devices.'),
-              t('Подключите телефоны к питанию, включите Wi-Fi и держите их рядом.',
-                'Plug in both phones, enable Wi-Fi and keep them close.'),
-              t('Не активируйте WhatsApp на новом телефоне до начала переноса.',
-                'Do not activate WhatsApp on the new phone before starting the transfer.'),
-            ].asMap().entries.map((e) => _ChecklistTile(number: e.key + 1, text: e.value)),
+            Container(
+              padding: const EdgeInsets.all(15),
+              decoration: _panel(),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                  Text(t('Готовность', 'Readiness'),
+                    style: const TextStyle(fontWeight: FontWeight.bold)),
+                  Text('$completedPreparation/4',
+                    style: const TextStyle(color: Color(0xFF63E7AD), fontWeight: FontWeight.bold)),
+                ]),
+                const SizedBox(height: 10),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: LinearProgressIndicator(
+                    value: completedPreparation / 4,
+                    minHeight: 7,
+                    backgroundColor: const Color(0xFF29362F),
+                    valueColor: const AlwaysStoppedAnimation(Color(0xFF35D695)),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                _PreparationCheck(
+                  value: preparationChecks[0],
+                  text: t('WhatsApp обновлён на обоих телефонах.',
+                    'WhatsApp is updated on both phones.'),
+                  onChanged: (v) => setState(() => preparationChecks[0] = v),
+                ),
+                _PreparationCheck(
+                  value: preparationChecks[1],
+                  text: t('На обоих устройствах будет использоваться один номер.',
+                    'The same phone number will be used on both devices.'),
+                  onChanged: (v) => setState(() => preparationChecks[1] = v),
+                ),
+                _PreparationCheck(
+                  value: preparationChecks[2],
+                  text: t('Оба телефона заряжены, Wi-Fi включён.',
+                    'Both phones are charged and Wi-Fi is on.'),
+                  onChanged: (v) => setState(() => preparationChecks[2] = v),
+                ),
+                _PreparationCheck(
+                  value: preparationChecks[3],
+                  text: t('Я не буду стирать старый телефон до проверки чатов.',
+                    'I will not erase the old phone before checking my chats.'),
+                  onChanged: (v) => setState(() => preparationChecks[3] = v),
+                ),
+                if (completedPreparation == 4)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Row(children: [
+                      const Icon(Icons.verified_rounded, color: Color(0xFF63E7AD), size: 18),
+                      const SizedBox(width: 8),
+                      Expanded(child: Text(t('Подготовка отмечена. Можно перейти к инструкции.',
+                        'Preparation checklist complete. You can open the guide.'),
+                        style: const TextStyle(color: Color(0xFF9CECC4), fontSize: 12))),
+                    ]),
+                  ),
+              ]),
+            ),
             const SizedBox(height: 24),
             _section(t('ПОШАГОВЫЙ ПЕРЕНОС', 'TRANSFER STEPS')),
             const SizedBox(height: 12),
@@ -284,6 +335,28 @@ class _HomeScreenState extends State<HomeScreen> {
     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFF304238))),
     enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFF304238))),
     contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+  );
+}
+
+class _PreparationCheck extends StatelessWidget {
+  final bool value;
+  final String text;
+  final ValueChanged<bool> onChanged;
+  const _PreparationCheck({
+    required this.value,
+    required this.text,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) => CheckboxListTile(
+    value: value,
+    onChanged: (next) => onChanged(next ?? false),
+    contentPadding: EdgeInsets.zero,
+    controlAffinity: ListTileControlAffinity.leading,
+    activeColor: const Color(0xFF1B7952),
+    dense: true,
+    title: Text(text, style: const TextStyle(fontSize: 13, height: 1.35)),
   );
 }
 
