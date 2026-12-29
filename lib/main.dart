@@ -38,7 +38,7 @@ class _HomeScreenState extends State<HomeScreen> {
   bool businessAccount = false;
   String androidVersion = '10+';
   String iosVersion = '15.5+';
-  final List<bool> preparationChecks = [false, false, false, false];
+  final List<bool> preparationChecks = [false, false, false, false, false];
 
   String t(String ru, String en) => english ? en : ru;
 
@@ -109,6 +109,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final canProceed = osSupported && !businessAccount;
+    final canStartTransfer = canProceed && completedPreparation == 5;
     return Scaffold(
       appBar: AppBar(
         title: const Text('ChatMove', style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: .3)),
@@ -230,14 +231,14 @@ class _HomeScreenState extends State<HomeScreen> {
                 Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                   Text(t('Готовность', 'Readiness'),
                     style: const TextStyle(fontWeight: FontWeight.bold)),
-                  Text('$completedPreparation/4',
+                  Text('$completedPreparation/5',
                     style: const TextStyle(color: Color(0xFF63E7AD), fontWeight: FontWeight.bold)),
                 ]),
                 const SizedBox(height: 10),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(8),
                   child: LinearProgressIndicator(
-                    value: completedPreparation / 4,
+                    value: completedPreparation / 5,
                     minHeight: 7,
                     backgroundColor: const Color(0xFF29362F),
                     valueColor: const AlwaysStoppedAnimation(Color(0xFF35D695)),
@@ -264,18 +265,24 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 _PreparationCheck(
                   value: preparationChecks[3],
-                  text: t('Я не буду стирать старый телефон до проверки чатов.',
-                    'I will not erase the old phone before checking my chats.'),
+                  text: t('WhatsApp ещё не активирован на новом телефоне.',
+                    'WhatsApp has not been activated on the new phone yet.'),
                   onChanged: (v) => setState(() => preparationChecks[3] = v),
                 ),
-                if (completedPreparation == 4)
+                _PreparationCheck(
+                  value: preparationChecks[4],
+                  text: t('Я не буду стирать старый телефон до проверки чатов.',
+                    'I will not erase the old phone before checking my chats.'),
+                  onChanged: (v) => setState(() => preparationChecks[4] = v),
+                ),
+                if (completedPreparation == 5)
                   Padding(
                     padding: const EdgeInsets.only(top: 8),
                     child: Row(children: [
                       const Icon(Icons.verified_rounded, color: Color(0xFF63E7AD), size: 18),
                       const SizedBox(width: 8),
-                      Expanded(child: Text(t('Подготовка отмечена. Можно перейти к инструкции.',
-                        'Preparation checklist complete. You can open the guide.'),
+                      Expanded(child: Text(t('Все 5 проверок пройдены. Можно начинать перенос.',
+                        'All 5 checks are complete. You can start the transfer.'),
                         style: const TextStyle(color: Color(0xFF9CECC4), fontSize: 12))),
                     ]),
                   ),
@@ -298,11 +305,11 @@ class _HomeScreenState extends State<HomeScreen> {
             SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
-                onPressed: canProceed ? _openOfficialGuide : null,
+                onPressed: canStartTransfer ? _openOfficialGuide : null,
                 icon: const Icon(Icons.open_in_new_rounded),
                 label: Text(t(
-                  'Открыть официальную инструкцию WhatsApp',
-                  'Open the official WhatsApp guide',
+                  'Начать перенос WhatsApp',
+                  'Start WhatsApp transfer',
                 )),
                 style: FilledButton.styleFrom(
                   backgroundColor: const Color(0xFF1B7952),
@@ -311,12 +318,20 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
             ),
+            if (canProceed && !canStartTransfer)
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: Text(t(
+                  'Чтобы не потерять переписку, отметьте все 5 пунктов. Если WhatsApp уже активирован на новом телефоне, сначала проверьте резервную копию и не удаляйте данные без уверенности.',
+                  'To protect your chats, complete all 5 checks. If WhatsApp is already active on the new phone, verify your backup first and do not delete data unless you are sure.'),
+                  style: const TextStyle(color: Color(0xFFFFDDA8), fontSize: 12, height: 1.4)),
+              ),
             if (direction == MoveDirection.iphoneToAndroid) ...[
               const SizedBox(height: 8),
               SizedBox(
                 width: double.infinity,
                 child: OutlinedButton.icon(
-                  onPressed: canProceed ? _openAndroidSetupGuide : null,
+                  onPressed: canStartTransfer ? _openAndroidSetupGuide : null,
                   icon: const Icon(Icons.phone_android_rounded),
                   label: Text(t(
                     'Инструкция Google Android Switch / Samsung Smart Switch',
