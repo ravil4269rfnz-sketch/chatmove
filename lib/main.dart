@@ -64,6 +64,19 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  Future<void> _openAndroidSetupGuide() async {
+    final uri = Uri.parse('https://support.google.com/android/answer/14669513');
+    final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!opened && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(t(
+          'Не удалось открыть инструкцию Android. Проверьте подключение к интернету.',
+          'Could not open the Android guide. Check your internet connection.',
+        ))),
+      );
+    }
+  }
+
   List<String> get steps {
     if (direction == MoveDirection.androidToIphone) {
       return [
@@ -80,16 +93,16 @@ class _HomeScreenState extends State<HomeScreen> {
       ];
     }
     return [
-      t('На iPhone откройте WhatsApp → Настройки → Чаты → Перенос истории чатов → Перенести на Android.',
-        'On iPhone, open WhatsApp → Settings → Chats → Transfer chat history → Transfer to Android.'),
-      t('Нажмите «Продолжить» и оставьте iPhone разблокированным.',
-        'Tap Continue and keep your iPhone unlocked.'),
-      t('На новом Android откройте WhatsApp и подтвердите тот же номер телефона.',
-        'Open WhatsApp on the new Android phone and verify the same phone number.'),
-      t('Когда появится QR-код, отсканируйте его камерой iPhone.',
-        'When the QR code appears, scan it with your iPhone camera.'),
-      t('Подтвердите подключение и дождитесь окончания переноса, не удаляя данные со старого iPhone.',
-        'Confirm the connection and wait for completion. Do not delete data from your old iPhone.'),
+      t('Перенос обычно запускается во время первоначальной настройки нового Android. Не сбрасывайте уже используемый телефон, пока не сохраните его данные.',
+        'Transfer is usually started while setting up a new Android phone. Do not reset a phone already in use until its data is backed up.'),
+      t('Подключите iPhone к Android кабелем, если мастер настройки это предлагает. На iPhone нажмите «Доверять» и выберите перенос приложений/данных.',
+        'Connect the iPhone to Android with a cable when the setup wizard asks. Tap Trust on iPhone and choose to copy apps/data.'),
+      t('На iPhone откройте WhatsApp → Настройки → Чаты → Перенос истории чатов → Перенести на Android и нажмите «Продолжить».',
+        'On iPhone, open WhatsApp → Settings → Chats → Transfer chat history → Transfer to Android, then tap Continue.'),
+      t('Отсканируйте камерой iPhone QR-код, показанный на Android, и следуйте подсказкам WhatsApp или мастера переноса.',
+        'Use the iPhone camera to scan the QR code shown on Android, then follow WhatsApp or the transfer wizard prompts.'),
+      t('Завершите перенос до активации WhatsApp на новом Android. Используйте тот же номер и не удаляйте данные со старого iPhone, пока не проверите чаты.',
+        'Finish the transfer before activating WhatsApp on the new Android. Use the same number and keep the old iPhone data until chats are verified.'),
     ];
   }
 
@@ -298,6 +311,25 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
             ),
+            if (direction == MoveDirection.iphoneToAndroid) ...[
+              const SizedBox(height: 8),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: canProceed ? _openAndroidSetupGuide : null,
+                  icon: const Icon(Icons.phone_android_rounded),
+                  label: Text(t(
+                    'Инструкция Google Android Switch / Samsung Smart Switch',
+                    'Google Android Switch / Samsung Smart Switch guide',
+                  )),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: const Color(0xFF9CECC4),
+                    side: const BorderSide(color: Color(0xFF356B52)),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                  ),
+                ),
+              ),
+            ],
             const SizedBox(height: 16),
             Container(
               padding: const EdgeInsets.all(15),
