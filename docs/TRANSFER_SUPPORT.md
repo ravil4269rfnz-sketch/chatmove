@@ -44,6 +44,10 @@ Official sources:
 - Google Android Switch: https://support.google.com/android/answer/14669513
 - WhatsApp troubleshooting: https://faq.whatsapp.com/1066696467238362/
 
+## What ChatMove detects automatically
+
+When ChatMove starts on Android, it selects Android → iPhone; when it starts on iPhone, it selects iPhone → Android. It also starts a local device-information check for the phone running the app. The user can still change the direction manually. This does not detect or verify the second phone, WhatsApp account, target-device readiness, chat size, or transfer completion.
+
 ## Safety and limitations
 
 - The transfer itself is performed by WhatsApp and the supported OS/device migration flow, not by ChatMove.
