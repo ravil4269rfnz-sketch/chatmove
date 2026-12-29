@@ -146,24 +146,18 @@ class _HomeScreenState extends State<HomeScreen> {
                   ],
                   onChanged: (v) => setState(() => androidVersion = v ?? androidVersion),
                 ),
-                if (direction == MoveDirection.androidToIphone) ...[
-                  const SizedBox(height: 14),
-                  Text(t('Версия iOS на новом iPhone', 'iOS version on the new iPhone'), style: const TextStyle(fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 8),
-                  DropdownButtonFormField<String>(
-                    value: iosVersion,
-                    decoration: _inputDecoration(),
-                    items: [
-                      DropdownMenuItem(value: '15.5+', child: Text(t('iOS 15.5 или новее', 'iOS 15.5 or later'))),
-                      DropdownMenuItem(value: 'Below 15.5', child: Text(t('Ниже iOS 15.5', 'Below iOS 15.5'))),
-                    ],
-                    onChanged: (v) => setState(() => iosVersion = v ?? iosVersion),
-                  ),
-                ] else ...[
-                  const SizedBox(height: 8),
-                  Text(t('Для iPhone требуется iOS 15.5 или новее.', 'The iPhone needs iOS 15.5 or later.'),
-                      style: const TextStyle(color: Colors.white60, fontSize: 12)),
-                ],
+                const SizedBox(height: 14),
+                Text(t('Версия iOS на iPhone', 'iOS version on the iPhone'), style: const TextStyle(fontWeight: FontWeight.w600)),
+                const SizedBox(height: 8),
+                DropdownButtonFormField<String>(
+                  value: iosVersion,
+                  decoration: _inputDecoration(),
+                  items: [
+                    DropdownMenuItem(value: '15.5+', child: Text(t('iOS 15.5 или новее', 'iOS 15.5 or later'))),
+                    DropdownMenuItem(value: 'Below 15.5', child: Text(t('Ниже iOS 15.5', 'Below iOS 15.5'))),
+                  ],
+                  onChanged: (v) => setState(() => iosVersion = v ?? iosVersion),
+                ),
                 const Divider(height: 26, color: Color(0xFF304238)),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
