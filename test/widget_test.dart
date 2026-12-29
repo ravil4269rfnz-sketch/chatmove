@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart' show Scrollable;
+import 'package:flutter/material.dart' show DropdownButtonFormField, FilledButton;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:chatmove/main.dart';
 
@@ -56,6 +57,19 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.widget<FilledButton>(startButton).onPressed, isNotNull);
     expect(find.text('5/5'), findsOneWidget);
+  });
+
+  testWidgets('diagnostics shows advice for missing chats', (tester) async {
+    await tester.pumpWidget(const ChatMoveApp());
+
+    final issuePicker = find.byType(DropdownButtonFormField<String>).last;
+    await tester.ensureVisible(issuePicker);
+    await tester.tap(issuePicker);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('После переноса нет чатов').last);
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Не удаляйте WhatsApp со старого телефона'), findsOneWidget);
   });
 
 }
