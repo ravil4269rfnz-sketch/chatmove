@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 void main() => runApp(const ChatMoveApp());
 
@@ -44,6 +45,21 @@ class _HomeScreenState extends State<HomeScreen> {
       (direction == MoveDirection.androidToIphone
           ? androidVersion == '10+'
           : androidVersion != 'Below 6');
+
+  Future<void> _openOfficialGuide() async {
+    final uri = Uri.parse(direction == MoveDirection.androidToIphone
+        ? 'https://faq.whatsapp.com/686469079565350/'
+        : 'https://faq.whatsapp.com/1295296267926284/');
+    final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!opened && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(t(
+          'Не удалось открыть инструкцию. Проверьте подключение к интернету.',
+          'Could not open the guide. Check your internet connection.',
+        ))),
+      );
+    }
+  }
 
   List<String> get steps {
     if (direction == MoveDirection.androidToIphone) {
@@ -214,6 +230,23 @@ class _HomeScreenState extends State<HomeScreen> {
                     'Resolve the compatibility issue first. Do not reset your phone or uninstall WhatsApp just to test.'),
                     style: const TextStyle(height: 1.45)),
               ),
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: canProceed ? _openOfficialGuide : null,
+                icon: const Icon(Icons.open_in_new_rounded),
+                label: Text(t(
+                  'Открыть официальную инструкцию WhatsApp',
+                  'Open the official WhatsApp guide',
+                )),
+                style: FilledButton.styleFrom(
+                  backgroundColor: const Color(0xFF1B7952),
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 15),
+                ),
+              ),
+            ),
             const SizedBox(height: 16),
             Container(
               padding: const EdgeInsets.all(15),
