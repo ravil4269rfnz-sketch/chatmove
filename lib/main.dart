@@ -1,4 +1,8 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:device_info_plus/device_info_plus.dart';
+import 'package:disk_space_plus/disk_space_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 void main() => runApp(const ChatMoveApp());
@@ -39,6 +43,11 @@ class _HomeScreenState extends State<HomeScreen> {
   String androidVersion = '10+';
   String iosVersion = '15.5+';
   String diagnosticIssue = 'qr';
+  bool checkingDevice = false;
+  String? detectedModel;
+  String? detectedOs;
+  double? freeStorageMb;
+  String? deviceCheckError;
   final List<bool> preparationChecks = [false, false, false, false, false];
 
   String t(String ru, String en) => english ? en : ru;
@@ -73,6 +82,61 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
 
+
+
+  Future<void> _checkDevice() async {
+    setState(() {
+      checkingDevice = true;
+      deviceCheckError = null;
+    });
+    try {
+      final info = DeviceInfoPlugin();
+      String model;
+      String os;
+      if (Platform.isAndroid) {
+        final android = await info.androidInfo;
+        model = '${android.manufacturer} ${android.model}'.trim();
+        os = 'Android ${android.version.release} (API ${android.version.sdkInt})';
+      } else if (Platform.isIOS) {
+        final ios = await info.iosInfo;
+        model = '${ios.name} (${ios.utsname.machine})';
+        os = 'iOS ${ios.systemVersion}';
+      } else {
+        model = t('Неизвестное устройство', 'Unknown device');
+        os = Platform.operatingSystemVersion;
+      }
+      double? freeMb;
+      try {
+        freeMb = await DiskSpacePlus().getFreeDiskSpace;
+      } catch (_) {
+        // Storage information is optional; device details can still be shown.
+      }
+      if (!mounted) return;
+      setState(() {
+        detectedModel = model;
+        detectedOs = os;
+        freeStorageMb = freeMb;
+        checkingDevice = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        deviceCheckError = t(
+          'Не удалось получить данные устройства. Проверьте разрешения системы и повторите попытку.',
+          'Could not read device information. Check system permissions and try again.',
+        );
+        checkingDevice = false;
+      });
+    }
+  }
+
+  String _formatStorage(double? mb) {
+    if (mb == null || !mb.isFinite || mb < 0) {
+      return t('Недоступно', 'Unavailable');
+    }
+    if (mb >= 1024) return '${(mb / 1024).toStringAsFixed(1)} GB';
+    return '${mb.toStringAsFixed(0)} MB';
+  }
 
   int get completedPreparation => preparationChecks.where((done) => done).length;
 
@@ -251,6 +315,47 @@ class _HomeScreenState extends State<HomeScreen> {
                           : t('Версии ОС ниже минимальных требований для этого направления.',
                               'The selected OS versions are below the minimum requirements for this direction.'),
                 ),
+              ]),
+            ),
+            const SizedBox(height: 24),
+            _section(t('ДАННЫЕ ЭТОГО ТЕЛЕФОНА', 'THIS PHONE')),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: _panel(),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(t('Определим модель, систему и свободное место.', 'Identify the model, operating system and available storage.'),
+                  style: const TextStyle(fontSize: 13, height: 1.4, color: Colors.white70)),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: checkingDevice ? null : _checkDevice,
+                    icon: checkingDevice
+                        ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                        : const Icon(Icons.phone_android_rounded),
+                    label: Text(checkingDevice
+                        ? t('Проверяем телефон…', 'Checking phone…')
+                        : t('Проверить этот телефон', 'Check this phone')),
+                  ),
+                ),
+                if (detectedModel != null || deviceCheckError != null) ...[
+                  const Divider(height: 22, color: Color(0xFF304238)),
+                  if (deviceCheckError != null)
+                    Text(deviceCheckError!, style: const TextStyle(color: Color(0xFFFFDDA8), fontSize: 12))
+                  else ...[
+                    _deviceInfoRow(t('Модель', 'Model'), detectedModel!),
+                    const SizedBox(height: 8),
+                    _deviceInfoRow(t('Операционная система', 'Operating system'), detectedOs ?? '—'),
+                    const SizedBox(height: 8),
+                    _deviceInfoRow(t('Свободное место', 'Free storage'), _formatStorage(freeStorageMb)),
+                    const SizedBox(height: 10),
+                    Text(t(
+                      'Это сведения только об этом телефоне. ChatMove не может автоматически проверить второй телефон или точный объём данных WhatsApp. Перед переносом убедитесь, что на новом устройстве достаточно места.',
+                      'These details describe this phone only. ChatMove cannot automatically inspect the other phone or the exact size of WhatsApp data. Make sure the destination device has enough free space before migrating.',
+                    ), style: const TextStyle(color: Colors.white54, fontSize: 11, height: 1.4)),
+                  ],
+                ],
               ]),
             ),
             const SizedBox(height: 24),
@@ -433,6 +538,15 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
+
+
+  Widget _deviceInfoRow(String label, String value) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      SizedBox(width: 132, child: Text(label, style: const TextStyle(color: Colors.white54, fontSize: 12))),
+      Expanded(child: Text(value, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600))),
+    ],
+  );
 
   Widget _section(String text) => Text(text,
       style: const TextStyle(fontSize: 12, letterSpacing: 1.2, color: Colors.white60, fontWeight: FontWeight.bold));
