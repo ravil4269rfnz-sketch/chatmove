@@ -40,9 +40,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
   String t(String ru, String en) => english ? en : ru;
 
-  bool get osSupported => direction == MoveDirection.androidToIphone
-      ? androidVersion == '10+'
-      : androidVersion != 'Below 6' && iosVersion == '15.5+';
+  bool get osSupported => iosVersion == '15.5+' &&
+      (direction == MoveDirection.androidToIphone
+          ? androidVersion == '10+'
+          : androidVersion != 'Below 6');
 
   List<String> get steps {
     if (direction == MoveDirection.androidToIphone) {
