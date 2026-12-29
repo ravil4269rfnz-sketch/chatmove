@@ -37,6 +37,32 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // Detect the phone running ChatMove and preselect the matching source direction.
+    if (Platform.isAndroid) {
+      direction = MoveDirection.androidToIphone;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _checkDevice();
+      });
+    } else if (Platform.isIOS) {
+      direction = MoveDirection.iphoneToAndroid;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _checkDevice();
+      });
+    }
+  }
+
+  void _selectDirection(MoveDirection next) {
+    if (direction == next) return;
+    setState(() {
+      direction = next;
+      for (var i = 0; i < preparationChecks.length; i++) {
+        preparationChecks[i] = false;
+      }
+    });
+  }
   bool english = false;
   MoveDirection direction = MoveDirection.androidToIphone;
   bool businessAccount = false;
@@ -327,7 +353,7 @@ class _HomeScreenState extends State<HomeScreen> {
               subtitle: t('Со старого Android на iPhone', 'From your old Android to iPhone'),
               icon: Icons.phone_android,
               selected: direction == MoveDirection.androidToIphone,
-              onTap: () => setState(() => direction = MoveDirection.androidToIphone),
+              onTap: () => _selectDirection(MoveDirection.androidToIphone),
             ),
             const SizedBox(height: 10),
             _DirectionCard(
@@ -335,7 +361,7 @@ class _HomeScreenState extends State<HomeScreen> {
               subtitle: t('С iPhone на новый Android', 'From iPhone to your new Android'),
               icon: Icons.phone_iphone,
               selected: direction == MoveDirection.iphoneToAndroid,
-              onTap: () => setState(() => direction = MoveDirection.iphoneToAndroid),
+              onTap: () => _selectDirection(MoveDirection.iphoneToAndroid),
             ),
             const SizedBox(height: 24),
             _section(t('ПРОВЕРКА СОВМЕСТИМОСТИ', 'COMPATIBILITY CHECK')),
