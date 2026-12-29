@@ -7,6 +7,8 @@ A privacy-first, bilingual companion for moving WhatsApp chat history between An
 
 The Flutter app includes:
 - Android → iPhone and iPhone → Android guided flows;
+- automatic detection of the phone running ChatMove and preselection of the matching source direction;
+- automatic opening of the local device check on launch (model, OS and available storage);
 - Russian / English interface;
 - OS compatibility baseline checks;
 - official WhatsApp migration checklists;
