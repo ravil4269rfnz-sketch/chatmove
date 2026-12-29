@@ -51,6 +51,18 @@ void main() {
     expect(find.text('Все 5 проверок пройдены. Можно начинать перенос.'), findsOneWidget);
   });
 
+
+  testWidgets('shows local device diagnostics entry point', (tester) async {
+    await tester.pumpWidget(const ChatMoveApp());
+    await tester.scrollUntilVisible(
+      find.text('Проверить этот телефон'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('ДАННЫЕ ЭТОГО ТЕЛЕФОНА'), findsOneWidget);
+    expect(find.text('Проверить этот телефон'), findsOneWidget);
+  });
+
   testWidgets('diagnostics shows advice for missing chats', (tester) async {
     await tester.pumpWidget(const ChatMoveApp());
 
