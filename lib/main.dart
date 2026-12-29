@@ -160,6 +160,86 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  Future<void> _startGuidedTransfer() async {
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: const Color(0xFF151F1B),
+        title: Text(t('Мастер переноса', 'Transfer assistant')),
+        content: SizedBox(
+          width: double.maxFinite,
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(t(
+                  direction == MoveDirection.androidToIphone
+                      ? 'Android → iPhone'
+                      : 'iPhone → Android',
+                  direction == MoveDirection.androidToIphone
+                      ? 'Android → iPhone'
+                      : 'iPhone → Android',
+                ), style: const TextStyle(
+                  color: Color(0xFF63E7AD), fontWeight: FontWeight.bold)),
+                const SizedBox(height: 12),
+                Text(t(
+                  'Перед запуском убедитесь, что выполнены все 5 проверок. Ниже — порядок действий для выбранного направления.',
+                  'Before starting, make sure all 5 safety checks are complete. These are the steps for the selected direction.',
+                )),
+                const SizedBox(height: 12),
+                ...steps.asMap().entries.map((entry) => Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      CircleAvatar(
+                        radius: 11,
+                        backgroundColor: const Color(0xFF1B7952),
+                        child: Text('${entry.key + 1}',
+                          style: const TextStyle(fontSize: 11)),
+                      ),
+                      const SizedBox(width: 9),
+                      Expanded(child: Text(entry.value,
+                        style: const TextStyle(fontSize: 13, height: 1.4))),
+                    ],
+                  ),
+                )),
+                const SizedBox(height: 4),
+                Text(t(
+                  'ChatMove не читает и не передаёт ваши сообщения. Перенос выполняется самим WhatsApp и системным мастером телефона. Не отключайте старое устройство до проверки чатов.',
+                  'ChatMove does not read or upload your messages. WhatsApp and the phone setup wizard perform the migration. Keep the old phone until you verify your chats.',
+                ), style: const TextStyle(
+                  color: Color(0xFFFFDDA8), fontSize: 12, height: 1.4)),
+              ],
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: Text(t('Закрыть', 'Close')),
+          ),
+          if (direction == MoveDirection.iphoneToAndroid)
+            TextButton(
+              onPressed: () {
+                Navigator.of(dialogContext).pop();
+                _openAndroidSetupGuide();
+              },
+              child: Text(t('Подготовка Android', 'Android setup')),
+            ),
+          FilledButton(
+            onPressed: () {
+              Navigator.of(dialogContext).pop();
+              _openOfficialGuide();
+            },
+            child: Text(t('Открыть перенос WhatsApp', 'Open WhatsApp transfer')),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _openAndroidSetupGuide() async {
     final uri = Uri.parse('https://support.google.com/android/answer/14669513');
     final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
@@ -475,11 +555,11 @@ class _HomeScreenState extends State<HomeScreen> {
             SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
-                onPressed: canStartTransfer ? _openOfficialGuide : null,
+                onPressed: canStartTransfer ? _startGuidedTransfer : null,
                 icon: const Icon(Icons.open_in_new_rounded),
                 label: Text(t(
-                  'Начать перенос WhatsApp',
-                  'Start WhatsApp transfer',
+                  'Запустить мастер переноса',
+                  'Launch transfer assistant',
                 )),
                 style: FilledButton.styleFrom(
                   backgroundColor: const Color(0xFF1B7952),
@@ -524,8 +604,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 const Icon(Icons.warning_amber_rounded, color: Color(0xFFFFC66D)),
                 const SizedBox(width: 10),
                 Expanded(child: Text(t(
-                  'Важно: ChatMove пока не переносит переписки самостоятельно. Перенос выполняет WhatsApp официальным способом. Не стирайте старый телефон и не удаляйте WhatsApp, пока не проверите чаты на новом устройстве.',
-                  'Important: ChatMove does not transfer chats by itself yet. WhatsApp performs the migration using its official process. Do not erase your old phone or uninstall WhatsApp until you have verified your chats on the new device.'),
+                  'Важно: ChatMove помогает пройти официальный процесс, но не может самостоятельно импортировать переписки. Перенос выполняет WhatsApp и системный мастер телефона. Не стирайте старый телефон, пока не проверите чаты.',
+                  'Important: ChatMove guides you through the official process but cannot import chats itself. WhatsApp and the phone setup wizard perform the migration. Do not erase your old phone until chats are verified.'),
                   style: const TextStyle(fontSize: 12, height: 1.5, color: Color(0xFFFFDDA8)))),
               ]),
             ),
