@@ -349,14 +349,17 @@ class _PreparationCheck extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => CheckboxListTile(
-    value: value,
-    onChanged: (next) => onChanged(next ?? false),
-    contentPadding: EdgeInsets.zero,
-    controlAffinity: ListTileControlAffinity.leading,
-    activeColor: const Color(0xFF1B7952),
-    dense: true,
-    title: Text(text, style: const TextStyle(fontSize: 13, height: 1.35)),
+  Widget build(BuildContext context) => Material(
+    color: const Color(0xFF151F1B),
+    child: CheckboxListTile(
+      value: value,
+      onChanged: (next) => onChanged(next ?? false),
+      contentPadding: EdgeInsets.zero,
+      controlAffinity: ListTileControlAffinity.leading,
+      activeColor: const Color(0xFF1B7952),
+      dense: true,
+      title: Text(text, style: const TextStyle(fontSize: 13, height: 1.35)),
+    ),
   );
 }
 
