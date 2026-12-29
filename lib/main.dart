@@ -160,15 +160,19 @@ class _HomeScreenState extends State<HomeScreen> {
                   onChanged: (v) => setState(() => iosVersion = v ?? iosVersion),
                 ),
                 const Divider(height: 26, color: Color(0xFF304238)),
-                SwitchListTile(
+                Material(
+                  color: const Color(0xFF151F1B),
+                  borderRadius: BorderRadius.circular(12),
+                  child: SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   value: businessAccount,
                   onChanged: (v) => setState(() => businessAccount = v),
-                  activeColor: const Color(0xFF55E6A8),
+                  activeThumbColor: const Color(0xFF55E6A8),
                   title: Text(t('Использую WhatsApp Business', 'I use WhatsApp Business')),
                   subtitle: Text(t('Перенос между Android и iPhone сейчас не поддерживается.',
                       'Cross-platform chat migration is currently not supported.'),
                       style: const TextStyle(fontSize: 12, color: Colors.white54)),
+                  ),
                 ),
                 const SizedBox(height: 8),
                 _CompatibilityStatus(
