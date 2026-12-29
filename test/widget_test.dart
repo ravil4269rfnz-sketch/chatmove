@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart' show Scrollable;
-import 'package:flutter/material.dart' show Checkbox, DropdownButtonFormField;
+import 'package:flutter/material.dart' show CheckboxListTile, DropdownButtonFormField;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:chatmove/main.dart';
 
@@ -39,22 +39,24 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final checks = find.byType(Checkbox);
-    expect(checks, findsNWidgets(5));
+    const labels = [
+      'WhatsApp обновлён на обоих телефонах.',
+      'На обоих устройствах будет использоваться один номер.',
+      'Оба телефона заряжены, Wi-Fi включён.',
+      'WhatsApp ещё не активирован на новом телефоне.',
+      'Я не буду стирать старый телефон до проверки чатов.',
+    ];
 
-    for (var i = 0; i < 5; i++) {
-      await tester.ensureVisible(checks.at(i));
-      await tester.tap(checks.at(i));
+    expect(find.byType(CheckboxListTile), findsNWidgets(5));
+    for (final label in labels) {
+      final labelFinder = find.text(label);
+      await tester.ensureVisible(labelFinder);
+      await tester.tap(labelFinder);
       await tester.pumpAndSettle();
     }
 
-    await tester.scrollUntilVisible(
-      find.text('Начать перенос WhatsApp'),
-      250,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('5/5'), findsOneWidget);
+    final tiles = tester.widgetList<CheckboxListTile>(find.byType(CheckboxListTile));
+    expect(tiles.every((tile) => tile.value == true), isTrue);
     expect(find.text('Все 5 проверок пройдены. Можно начинать перенос.'), findsOneWidget);
   });
 
