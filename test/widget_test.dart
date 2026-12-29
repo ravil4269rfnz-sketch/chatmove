@@ -90,4 +90,62 @@ void main() {
     expect(find.textContaining('Не удаляйте WhatsApp со старого телефона'), findsOneWidget);
   });
 
+
+  testWidgets('launches the guided transfer assistant after safety checks', (tester) async {
+    await tester.pumpWidget(const ChatMoveApp());
+    const labels = [
+      'WhatsApp обновлён на обоих телефонах.',
+      'На обоих устройствах будет использоваться один номер.',
+      'Оба телефона заряжены, Wi-Fi включён.',
+      'WhatsApp ещё не активирован на новом телефоне.',
+      'Я не буду стирать старый телефон до проверки чатов.',
+    ];
+    for (final label in labels) {
+      await tester.scrollUntilVisible(
+        find.text(label), 250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+    }
+    await tester.scrollUntilVisible(
+      find.text('Запустить мастер переноса'), 250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Запустить мастер переноса'));
+    await tester.pumpAndSettle();
+    expect(find.text('Мастер переноса'), findsOneWidget);
+    expect(find.text('Открыть перенос WhatsApp'), findsOneWidget);
+    expect(find.textContaining('ChatMove не читает и не передаёт ваши сообщения'), findsOneWidget);
+  });
+
+  testWidgets('assistant offers Android setup for iPhone to Android', (tester) async {
+    await tester.pumpWidget(const ChatMoveApp());
+    await tester.tap(find.text('iPhone → Android'));
+    await tester.pumpAndSettle();
+    const labels = [
+      'WhatsApp обновлён на обоих телефонах.',
+      'На обоих устройствах будет использоваться один номер.',
+      'Оба телефона заряжены, Wi-Fi включён.',
+      'WhatsApp ещё не активирован на новом телефоне.',
+      'Я не буду стирать старый телефон до проверки чатов.',
+    ];
+    for (final label in labels) {
+      await tester.scrollUntilVisible(
+        find.text(label), 250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+    }
+    await tester.scrollUntilVisible(
+      find.text('Запустить мастер переноса'), 250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Запустить мастер переноса'));
+    await tester.pumpAndSettle();
+    expect(find.text('Подготовка Android'), findsOneWidget);
+    expect(find.text('iPhone → Android'), findsWidgets);
+  });
+
 }
