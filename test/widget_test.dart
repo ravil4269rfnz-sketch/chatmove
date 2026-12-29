@@ -32,6 +32,13 @@ void main() {
   testWidgets('requires all five safety checks before starting migration', (tester) async {
     await tester.pumpWidget(const ChatMoveApp());
 
+    await tester.scrollUntilVisible(
+      find.text('WhatsApp обновлён на обоих телефонах.'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+
     final checks = find.byType(CheckboxListTile);
     expect(checks, findsNWidgets(5));
 
