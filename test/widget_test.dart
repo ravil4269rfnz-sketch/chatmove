@@ -20,6 +20,11 @@ void main() {
     await tester.pumpWidget(const ChatMoveApp());
     await tester.tap(find.text('iPhone → Android'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.textContaining('Перенос истории чатов'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.textContaining('Перенос истории чатов'), findsOneWidget);
   });
 }
